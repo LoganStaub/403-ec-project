@@ -4,13 +4,12 @@ require('dotenv').config(); // Load environment variables from .env file
 let express = require('express');
 let session = require('express-session');
 let path = require('path');
-let bodyParser = require('body-parser');
 let multer = require('multer');
 let app = express();
 
 // app variables
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(bodyParser.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 app.use(express.static(path.join(__dirname, "public")));
@@ -59,7 +58,7 @@ app.get("/", (req, res) => {
 
 // render countries page
 app.get("/countries", requireLogin, (req, res) => {
-  knex.select("country_name", "popular_site", "capital", "population", "visited").from("country")
+  knex.select("country_id", "country_name", "popular_site", "capital", "population", "visited").from("country")
     .then(country => {
       res.render("countries", { country: country });
     })
@@ -70,11 +69,15 @@ app.get("/countries", requireLogin, (req, res) => {
 });
 
 // render edit page
-app.get("/editCountry/:turkey_bacon", requireLogin, (req, res) => {
-  knex.select("country_name", "popular_site", "capital", "population", "visited").from("country")
-    .where("country_name", req.params.turkey_bacon)
+app.get("/editCountry/:id", requireLogin, (req, res) => {
+  knex.select("country_id", "country_name", "popular_site", "capital", "population", "visited").from("country")
+    .where("country_id", req.params.id)
     .first()
     .then(country => {
+      // no matching record, go back to the list instead of crashing
+      if (!country) {
+        return res.redirect("/countries");
+      }
       // "edit" is the name of the ejs file
       res.render("edit", { country: country });
     })
@@ -92,7 +95,7 @@ app.post("/login", (req, res) => {
     .then(users => {
       if (users.length === 0) {
         req.session.loggedIn = false;
-        res.send("<script>alert('cannot log in'); window.location.href = '/';<script>");
+        res.send("<script>alert('cannot log in'); window.location.href = '/';</script>");
       } else {
         req.session.loggedIn = true;
         res.redirect("/");
@@ -105,15 +108,15 @@ app.post("/login", (req, res) => {
 });
 
 // post edits
-app.post("/editCountry/:country_name", requireLogin, (req, res) => {
+app.post("/editCountry/:id", requireLogin, (req, res) => {
   knex.update({
     country_name: req.body.country_name,
     popular_site: req.body.popular_site,
     capital: req.body.capital,
     population: req.body.population,
-    visited: req.body.visited
+    visited: req.body.visited || null // visited may be null
   }).from("country")
-    .where("country_name", req.params.country_name)
+    .where("country_id", req.params.id)
     .then(() => {
       res.redirect("/countries");
     })

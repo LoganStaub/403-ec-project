@@ -8,7 +8,7 @@
 </head>
 <body>
     <h2>Edit Country</h2>
-    <form method="post" action="/editCountry/<%= encodeURIComponent(country.country_name) %>">
+    <form method="post" action="/editCountry/<%= country.country_id %>">
         <div class="mb-3">
             <label>Country Name</label>
             <input type="text" id="country_name" name="country_name" value="<%= country.country_name %>" required>
@@ -31,7 +31,8 @@
 
         <div class="mb-3">
             <label>Visited</label>
-            <select id="visited" name="visited" required>
+            <select id="visited" name="visited">
+                <option value="" <%= !country.visited ? 'selected' : '' %>></option>
                 <option value="Y" <%= country.visited === 'Y' ? 'selected' : '' %>>Y</option>
                 <option value="N" <%= country.visited === 'N' ? 'selected' : '' %>>N</option>
             </select>

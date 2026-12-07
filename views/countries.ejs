@@ -29,12 +29,12 @@
                     <td><%= country.population %></td>
                     <td><%= country.visited %></td>
                     <td>
-                        <a class="btn btn-sm btn-primary" href="/editCountry/<%= encodeURIComponent(country.country_name) %>">Edit</a>
-                        <form action="/deleteCountry/<%= encodeURIComponent(country.country_name) %>" method="POST" class="d-inline"
+                        <a class="btn btn-sm btn-primary" href="/editCountry/<%= country.country_id %>">Edit</a>
+                        <form action="/deleteCountry/<%= country.country_id %>" method="POST" class="d-inline"
                             onsubmit="return confirm('Delete <%= country.country_name %>?');">
                             <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                         </form>
-                        <a class="btn btn-sm btn-secondary" href="/mapCountry/<%= encodeURIComponent(country.country_map) %>">Map</a>
+                        <a class="btn btn-sm btn-secondary" href="/mapCountry/<%= encodeURIComponent(country.country_name) %>">Map</a>
                     </td>
                 </tr>
                 <% }) %>
